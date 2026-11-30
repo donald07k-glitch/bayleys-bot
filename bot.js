@@ -10,7 +10,7 @@ app.listen(PORT, () => console.log('Server on ' + PORT));
 const MY_NUMBER = '254728230047@s.whatsapp.net';
 
 async function startBot() {
-    const { state, saveCreds } = await useMultiFileAuthState('auth');
+    const { state, saveCreds } = await useMultiFileAuthState('auth2');
     const { version } = await fetchLatestBaileysVersion();
     const sock = makeWASocket({
         version,
@@ -21,7 +21,12 @@ async function startBot() {
     });
     sock.ev.on('creds.update', saveCreds);
     sock.ev.on('connection.update', async (update) => {
-        const { connection, lastDisconnect } = update;
+        const { connection, lastDisconnect, qr } = update;
+        if (qr) {
+            console.log('=== SCAN THIS QR LINK ===');
+            console.log('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(qr));
+            console.log('=== COPY LINK ABOVE, OPEN IN BROWSER AND SCAN ===');
+        }
         if (connection === 'close') {
             const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
             console.log('Connection closed, reconnecting:', shouldReconnect);
