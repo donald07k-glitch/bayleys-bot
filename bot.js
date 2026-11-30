@@ -19,7 +19,7 @@ async function startBot() {
         } else if (connection === 'open') { console.log('BOT CONNECTED! ONLINE!'); }
     });
     if (!sock.authState.creds.registered) {
-        const phoneNumber = '254728230047';
+        const phoneNumber = '0728230047';
         setTimeout(async () => {
             try { const code = await sock.requestPairingCode(phoneNumber); console.log('=== PAIRING CODE: ' + code + ' ==='); }
             catch (e) { console.log('Pairing error:', e.message); }
