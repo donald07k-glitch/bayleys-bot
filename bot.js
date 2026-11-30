@@ -25,7 +25,6 @@ async function startBot() {
         if (qr) {
             console.log('=== SCAN THIS QR LINK ===');
             console.log('https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(qr));
-            console.log('=== COPY LINK ABOVE, OPEN IN BROWSER AND SCAN ===');
         }
         if (connection === 'close') {
             const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
@@ -36,7 +35,9 @@ async function startBot() {
         }
     });
     sock.ev.on('messages.upsert', async ({ messages }) => {
+        console.log('=== MESSAGE RECEIVED ===');
         const msg = messages[0];
+        console.log('FROM:', msg.key.remoteJid, 'FROM ME?', msg.key.fromMe);
         if (!msg.message || msg.key.fromMe) return;
         const from = msg.key.remoteJid;
         if (from === 'status@broadcast') return;
@@ -65,8 +66,10 @@ async function startBot() {
             return;
         }
         const text = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
+        console.log('TEXT:', text);
         const body = text.toLowerCase().trim();
         if (body === 'hi' || body === 'hello' || body === 'hey') {
+            console.log('Replying hi to', from);
             await sock.sendMessage(from, { text: 'hi' });
         }
         else if (body === 'ping') {
